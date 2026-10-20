@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo · Metronome and practice trainer</title>
+<meta name="description" content="A Web Audio metronome with tap tempo, time signatures, subdivisions, accents and a guided practice trainer that builds speed bar by bar.">
+<meta name="theme-color" content="#e4ded0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23171714'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ff5a1f' stroke-width='4'/%3E%3Cpath d='M32 16v18l10 6' fill='none' stroke='%23f4f0e6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 10v11l7 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+      <div>
+        <p class="kicker">Practice instrument / Web Audio</p>
+        <h1>Tempo</h1>
+      </div>
+    </div>
+    <div class="head-status">
+      <span class="audio-status" id="audioStatus"><i aria-hidden="true"></i><span id="audioLabel">Audio idle</span></span>
+      <p>40–240 BPM · no samples</p>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="instrument" aria-labelledby="tempoTitle">
+      <div class="instrument-head">
+        <div>
+          <p class="kicker">Metronome</p>
+          <h2 id="tempoTitle">Set the pulse.</h2>
+        </div>
+        <span class="readout" id="meterReadout">4 / 4</span>
+      </div>
+
+      <div class="dial-wrap">
+        <svg class="dial" id="dial" viewBox="0 0 320 320" role="img" aria-label="Tempo dial from 40 to 240 beats per minute">
+          <circle class="dial-face" cx="160" cy="160" r="154"></circle>
+          <g id="dialTicks"></g>
+          <circle class="dial-track" cx="160" cy="160" r="132"></circle>
+          <circle class="dial-progress" id="dialProgress" cx="160" cy="160" r="132"></circle>
+        </svg>
+        <div class="dial-center">
+          <p class="dial-label">Beats per minute</p>
+          <div class="bpm-line">
+            <button class="step-btn" id="bpmDown" type="button" aria-label="Decrease tempo">−</button>
+            <span class="bpm-value" id="bpmValue">120</span>
+            <button class="step-btn" id="bpmUp" type="button" aria-label="Increase tempo">+</button>
+          </div>
+          <p class="tempo-name" id="tempoName">Allegro</p>
+        </div>
+      </div>
+
+      <div class="bpm-slider">
+        <input id="bpmRange" type="range" min="40" max="240" step="1" value="120" aria-label="Tempo in beats per minute">
+        <div class="slider-labels"><span>40</span><span>80</span><span>120</span><span>160</span><span>200</span><span>240</span></div>
+      </div>
+
+      <div class="transport">
+        <button class="start-btn" id="startBtn" type="button">
+          <span class="transport-icon" id="transportIcon" aria-hidden="true"></span>
+          <span id="startLabel">Start</span>
+        </button>
+        <button class="tap-btn" id="tapBtn" type="button">Tap tempo</button>
+        <button class="accent-btn" id="accentBtn" type="button" aria-pressed="true">
+          <span class="accent-light" aria-hidden="true"></span>
+          Accent
+        </button>
+      </div>
+
+      <div class="beat-strip">
+        <div class="beat-dots" id="beatDots" aria-label="Beat indicator"></div>
+        <div class="bar-readout"><span id="barCount">Bar 1</span><small id="beatCount">Beat 1</small></div>
+      </div>
+
+      <div class="control-grid">
+        <label class="control">
+          <span>Time signature</span>
+          <select id="meter">
+            <option value="4/4">4 / 4</option>
+            <option value="3/4">3 / 4</option>
+            <option value="6/8">6 / 8</option>
+            <option value="5/4">5 / 4</option>
+            <option value="7/8">7 / 8</option>
+            <option value="2/4">2 / 4</option>
+          </select>
+        </label>
+        <div class="control">
+          <span>Subdivision</span>
+          <div class="seg" id="subdivision" role="group" aria-label="Subdivision">
+            <button class="is-active" type="button" data-sub="1">1</button>
+            <button type="button" data-sub="2">2</button>
+            <button type="button" data-sub="4">4</button>
+          </div>
+        </div>
+        <label class="control">
+          <span>Click sound</span>
+          <select id="sound">
+            <option value="wood">Wood</option>
+            <option value="beep">Beep</option>
+            <option value="rim">Rim</option>
+          </select>
+        </label>
+        <label class="control volume-control">
+          <span>Volume <b id="volumeValue">70%</b></span>
+          <input id="volume" type="range" min="0" max="100" value="70" aria-label="Click volume">
+        </label>
+      </div>
+    </section>
+
+    <aside class="trainer" aria-labelledby="trainerTitle">
+      <div class="trainer-head">
+        <p class="kicker">Practice trainer</p>
+        <h2 id="trainerTitle">Build speed without losing time.</h2>
+        <p>Set a starting tempo and a target. Tempo steps up every few bars while you hold the groove.</p>
+      </div>
+
+      <div class="presets">
+        <button type="button" data-preset="warmup">Warm up</button>
+        <button type="button" data-preset="scale">Scale builder</button>
+        <button type="button" data-preset="burst">Speed burst</button>
+      </div>
+
+      <form id="trainerForm" novalidate>
+        <div class="trainer-grid">
+          <label class="field">
+            <span>Start BPM</span>
+            <input id="startBpm" type="number" min="40" max="240" step="1" value="80">
+          </label>
+          <label class="field">
+            <span>Target BPM</span>
+            <input id="targetBpm" type="number" min="40" max="240" step="1" value="120">
+          </label>
+          <label class="field">
+            <span>Increase by</span>
+            <select id="step">
+              <option value="2">2 BPM</option>
+              <option value="4" selected>4 BPM</option>
+              <option value="8">8 BPM</option>
+              <option value="10">10 BPM</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Every</span>
+            <select id="every">
+              <option value="1">1 bar</option>
+              <option value="2">2 bars</option>
+              <option value="4" selected>4 bars</option>
+              <option value="8">8 bars</option>
+              <option value="16">16 bars</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Duration</span>
+            <select id="duration">
+              <option value="1">1 minute</option>
+              <option value="3" selected>3 minutes</option>
+              <option value="5">5 minutes</option>
+              <option value="10">10 minutes</option>
+            </select>
+          </label>
+        </div>
+        <p class="trainer-error" id="trainerError" role="status" aria-live="polite"></p>
+        <button class="session-btn" id="sessionBtn" type="submit">Start session</button>
+      </form>
+
+      <section class="session" id="session" aria-label="Session status">
+        <div class="session-head">
+          <span class="session-state" id="sessionState">Ready</span>
+          <span class="session-time" id="sessionTime">0:00 / 3:00</span>
+        </div>
+        <div class="session-progress" aria-hidden="true"><i id="sessionFill"></i></div>
+        <dl class="session-stats">
+          <div><dt>Current</dt><dd id="sessionBpm">80</dd></div>
+          <div><dt>Target</dt><dd id="sessionTarget">120</dd></div>
+          <div><dt>Bars</dt><dd id="sessionBars">0</dd></div>
+        </dl>
+        <p class="session-message" id="sessionMessage" role="status" aria-live="polite">Choose a preset or set your own target.</p>
+      </section>
+
+      <div class="trainer-note">
+        <span class="note-index">01</span>
+        <p>Keep the click quiet against your instrument. If you miss a bar, drop back 8 BPM and rebuild.</p>
+      </div>
+    </aside>
+  </main>
+
+  <section class="tips" aria-label="Practice notes">
+    <article><span>01</span><h3>Count out loud</h3><p>Say the bar number on beat one. It keeps the form audible when the tempo climbs.</p></article>
+    <article><span>02</span><h3>Subdivide</h3><p>Use two or four clicks per beat for slow passages, then return to one for performance.</p></article>
+    <article><span>03</span><h3>Stop cleanly</h3><p>End the session before your hands tense up. Clean repetitions beat long, ragged ones.</p></article>
+  </section>
+
+  <footer class="foot">
+    <p>Built with the Web Audio API. The click is synthesised, not sampled.</p>
+    <p class="mono">TEMPO / 01</p>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
