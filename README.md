@@ -2,6 +2,14 @@
 
 A metronome and guided practice trainer built with the Web Audio API. Every click is synthesised in the browser, so there are no samples to download and the tempo stays accurate while the page is under load.
 
+## Screenshots
+
+### Homepage
+![Homepage](./assets/screenshots/homepage.png)
+
+### Mobile view
+![Mobile view](./assets/screenshots/mobile.png)
+
 ## What is inside
 
 - 40–240 BPM dial with drag control, step buttons and a tempo marking from Largo to Presto
